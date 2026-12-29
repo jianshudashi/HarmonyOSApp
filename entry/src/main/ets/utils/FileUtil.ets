@@ -14,16 +14,15 @@ import util from '@ohos.util'
 export async function readFileToArrayBuffer(uri: string): Promise<ArrayBuffer> {
   let file: fs.File | null = null
   try {
-    file = fs.openSync(uri, fs.OpenMode.READ_ONLY)
-    const stat = fs.statSync(uri)
-    const fileSize = stat.size
+    file = await fs.open(uri, fs.OpenMode.READ_ONLY)
+    const fileSize: number = (await fs.stat(uri)).size
 
     if (fileSize === 0) {
       throw new Error('文件为空')
     }
 
-    const buffer = new ArrayBuffer(fileSize)
-    const readLen = fs.readSync(file.fd, buffer, {
+    const buffer: ArrayBuffer = new ArrayBuffer(fileSize)
+    const readLen: number = await fs.read(file.fd, buffer, {
       offset: 0,
       length: fileSize
     })
@@ -34,11 +33,11 @@ export async function readFileToArrayBuffer(uri: string): Promise<ArrayBuffer> {
 
     return buffer
   } catch (err) {
-    const error = err as BusinessError
+    const error: BusinessError = err as BusinessError
     throw new Error(`读取文件失败: ${error.message || String(err)}`)
   } finally {
     if (file) {
-      fs.closeSync(file)
+      await fs.close(file)
     }
   }
 }
